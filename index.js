@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import { MongoClient } from "mongodb";
+import { MongoClient, ObjectId } from "mongodb";
 const port = process.env.PORT || 5000;
 const app = express();
 dotenv.config();
@@ -21,10 +21,31 @@ export async function connectToMongoDB() {
       const result = await destinationColl.find().toArray();
       res.send(result);
     });
+    app.get("/destinations/:id", async (req, res) => {
+      const { id } = req.params;
+      const query = { _id: new ObjectId(id) };
+      const result = await destinationColl.findOne(query);
+      res.send(result);
+    });
     app.post("/destinations", async (req, res) => {
       const newDestination = req.body;
       const destination = await destinationColl.insertOne(newDestination);
       res.send(destination);
+    });
+    app.patch("/destinations/:id", async (req, res) => {
+      const { id } = req.params;
+      const updatedData = req.body;
+      const query = { _id: new ObjectId(id) };
+      const updatedDestination = await destinationColl.updateOne(query, {
+        $set: updatedData,
+      });
+      res.json(updatedDestination);
+    });
+    app.delete("/destinations/:id", async (req, res) => {
+      const { id } = req.params;
+      const query = { _id: new ObjectId(id) };
+      const result = await destinationColl.deleteOne(query);
+      res.json(result);
     });
 
     return client;
