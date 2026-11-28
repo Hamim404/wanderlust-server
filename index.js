@@ -14,6 +14,7 @@ export async function connectToMongoDB() {
     await client.connect();
     const db = client.db("wanderlust");
     const destinationColl = db.collection("destinations");
+    const bookingColl = db.collection("bookings");
     app.get("/", async (req, res) => {
       res.send("Home");
     });
@@ -40,6 +41,16 @@ export async function connectToMongoDB() {
         $set: updatedData,
       });
       res.json(updatedDestination);
+    });
+
+    app.get("/booking", async (req, res) => {
+      const result = await bookingColl.find().toArray();
+      res.send(result);
+    });
+    app.post("/booking", async (req, res) => {
+      const newBook = req.body;
+      const booking = await bookingColl.insertOne(newBook);
+      res.send(booking);
     });
     app.delete("/destinations/:id", async (req, res) => {
       const { id } = req.params;
