@@ -8,13 +8,13 @@ dotenv.config();
 app.use(cors());
 app.use(express.json());
 const client = new MongoClient(process.env.MONGODB_URI);
+const db = client.db("wanderlust");
+const destinationColl = db.collection("destinations");
+const bookingColl = db.collection("bookings");
 
 export async function connectToMongoDB() {
   try {
     await client.connect();
-    const db = client.db("wanderlust");
-    const destinationColl = db.collection("destinations");
-    const bookingColl = db.collection("bookings");
     app.get("/", async (req, res) => {
       res.send("Home");
     });
@@ -51,6 +51,18 @@ export async function connectToMongoDB() {
       const newBook = req.body;
       const booking = await bookingColl.insertOne(newBook);
       res.send(booking);
+    });
+    app.get("/booking/:userId", async (req, res) => {
+      const { userId } = req.params;
+      const query = { userId };
+      const result = await bookingColl.find(query).toArray();
+      res.json(result);
+    });
+    app.delete("/booking/:bookId", async (req, res) => {
+      const { bookId } = req.params;
+      const query = { _id: new ObjectId(bookId) };
+      const result = await bookingColl.deleteOne(query);
+      res.json(result);
     });
     app.delete("/destinations/:id", async (req, res) => {
       const { id } = req.params;
